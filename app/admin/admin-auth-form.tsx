@@ -29,7 +29,10 @@ export function AdminAuthForm({ setup = false }: { setup?: boolean }) {
         setComplete(true)
       } else {
         const response = await fetch('/api/admin-auth/password-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) })
-        if (!response.ok) { setMessage('Unable to sign in. Check your password and try again.'); return }
+        if (!response.ok) {
+          setMessage(response.status === 429 ? 'Too many attempts. Please wait a minute and try again.' : response.status === 401 ? 'Unable to sign in. Check your password and try again.' : 'Sign-in is temporarily unavailable. Please try again later.')
+          return
+        }
         router.push('/admin/dashboard')
         router.refresh()
       }
