@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { MongoClient, type Document } from 'mongodb'
+import { getMongoDb } from '@/lib/mongodb'
 
 interface LegacyApplication extends Document {
   application_id?: unknown
@@ -15,6 +16,27 @@ export interface NexwikApplicationSummary {
   email: string
   companyType: string
   currentStep: number | null
+  status: string
+}
+
+export interface MerchantAccountSummary {
+  email: string
+  name: string
+  entityType: string
+}
+
+interface MerchantApplication extends Document {
+  _id: string
+  ownerEmail?: unknown
+  entityLabel?: unknown
+  status?: unknown
+  data?: { business?: { legal_name?: unknown; trade_name?: unknown } }
+}
+
+interface MerchantAccount extends Document {
+  email?: unknown
+  name?: unknown
+  entityType?: unknown
 }
 
 declare global {
@@ -82,5 +104,39 @@ export async function listNexwikApplications(): Promise<NexwikApplicationSummary
     currentStep: typeof record.current_step === 'number' && Number.isFinite(record.current_step)
       ? record.current_step
       : null,
+    status: '',
+  }))
+}
+
+export async function listMerchantApplications(): Promise<NexwikApplicationSummary[]> {
+  const db = await getMongoDb()
+  const records = await db.collection<MerchantApplication>('merchant_applications')
+    .find({}, { projection: { _id: 1, ownerEmail: 1, entityLabel: 1, status: 1, 'data.business.legal_name': 1, 'data.business.trade_name': 1 } })
+    .sort({ updatedAt: -1 })
+    .limit(200)
+    .toArray()
+
+  return records.map((record) => ({
+    id: safeText(record._id),
+    companyName: safeText(record.data?.business?.legal_name) || safeText(record.data?.business?.trade_name),
+    email: safeText(record.ownerEmail),
+    companyType: safeText(record.entityLabel),
+    currentStep: null,
+    status: safeText(record.status),
+  }))
+}
+
+export async function listMerchantAccounts(): Promise<MerchantAccountSummary[]> {
+  const db = await getMongoDb()
+  const records = await db.collection<MerchantAccount>('auth_users')
+    .find({}, { projection: { _id: 0, email: 1, name: 1, entityType: 1 } })
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .toArray()
+
+  return records.map((record) => ({
+    email: safeText(record.email),
+    name: safeText(record.name),
+    entityType: safeText(record.entityType),
   }))
 }
