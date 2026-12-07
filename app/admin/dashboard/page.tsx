@@ -13,5 +13,5 @@ export default async function DashboardPage() {
   let applications: NexwikApplicationSummary[]
   let error = false
   try { applications = await listNexwikApplications() } catch { applications = []; error = true }
-  return <AdminDashboard applications={applications} error={error} email={admin.email} />
+  return <AdminDashboard applications={applications} error={error} email={admin.name} />
 }

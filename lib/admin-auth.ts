@@ -36,6 +36,6 @@ export async function getAuthorizedAdmin(requestHeaders: Headers) {
   const session = await auth.api.getSession({ headers: requestHeaders })
   if (!session?.user) return null
   const db = await getMongoDb()
-  const grant = await db.collection('nexwik_admin_bootstrap').findOne({ key: 'initial-admin', state: 'complete', userId: session.user.id })
+  const grant = await db.collection('nexwik_admin_bootstrap').findOne({ key: { $in: ['initial-admin', 'password-admin'] }, state: 'complete', userId: session.user.id })
   return grant ? session.user : null
 }

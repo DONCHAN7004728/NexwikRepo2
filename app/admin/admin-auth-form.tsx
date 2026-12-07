@@ -27,8 +27,8 @@ export function AdminAuthForm({ setup = false }: { setup?: boolean }) {
         if (!response.ok) { setMessage(result.error || 'Setup could not be completed.'); return }
         setComplete(true)
       } else {
-        const result = await authClient.signIn.email({ email, password })
-        if (result.error) { setMessage('Unable to sign in. Check your credentials and try again.'); return }
+        const response = await fetch('/api/admin-auth/password-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) })
+        if (!response.ok) { setMessage('Unable to sign in. Check your password and try again.'); return }
         router.push('/admin/dashboard')
         router.refresh()
       }
@@ -39,14 +39,13 @@ export function AdminAuthForm({ setup = false }: { setup?: boolean }) {
 
   if (complete) return <p className={styles.notice} role="status">Administrator created. <a href="/admin">Sign in</a> with your new credentials.</p>
   return <form className={styles.form} onSubmit={submit}>
-    <label htmlFor="admin-email">Email</label>
-    <input id="admin-email" name="email" type="email" autoComplete="username" required maxLength={254} />
+    {setup && <><label htmlFor="admin-email">Email</label><input id="admin-email" name="email" type="email" autoComplete="username" required maxLength={254} /></>}
     <label htmlFor="admin-password">Password</label>
     <input id="admin-password" name="password" type="password" autoComplete={setup ? 'new-password' : 'current-password'} required minLength={setup ? 12 : undefined} maxLength={128} />
     {setup && <><label htmlFor="admin-token">Setup token</label><input id="admin-token" name="token" type="password" autoComplete="off" required maxLength={512} /><p className={styles.notice}>Use the private ADMIN_BOOTSTRAP_TOKEN you configured. Choose a new password of at least 12 characters.</p></>}
     {message && <p className={styles.notice} role="alert">{message}</p>}
     <button type="submit" disabled={busy}>{busy ? 'Please wait…' : setup ? 'Create administrator' : 'Sign in'}</button>
-    <p className={styles.notice}>{setup ? <a href="/admin">Back to sign in</a> : <a href="/admin/setup">First-time administrator setup</a>}</p>
+    {setup && <p className={styles.notice}><a href="/admin">Back to sign in</a></p>}
   </form>
 }
 
