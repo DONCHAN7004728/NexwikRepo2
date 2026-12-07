@@ -76,6 +76,36 @@
   font-weight: 600;
 }
 
+.passwordField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.passwordField input {
+  min-width: 0;
+}
+
+.form input:focus-visible {
+  outline: 2px solid var(--admin-brand);
+  outline-offset: 2px;
+}
+
+.form .visibilityToggle {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.form .visibilityToggle:focus-visible {
+  outline: 2px solid var(--admin-brand);
+  outline-offset: 2px;
+}
+
 .form :disabled { cursor: not-allowed; }
 .notice { color: var(--admin-muted); font-size: 14px; line-height: 1.5; text-align: center; }
 

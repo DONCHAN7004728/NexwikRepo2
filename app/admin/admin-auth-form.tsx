@@ -12,6 +12,7 @@ export function AdminAuthForm({ setup = false }: { setup?: boolean }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [complete, setComplete] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -41,7 +42,10 @@ export function AdminAuthForm({ setup = false }: { setup?: boolean }) {
   return <form className={styles.form} onSubmit={submit}>
     {setup && <><label htmlFor="admin-email">Email</label><input id="admin-email" name="email" type="email" autoComplete="username" required maxLength={254} /></>}
     <label htmlFor="admin-password">Password</label>
-    <input id="admin-password" name="password" type="password" autoComplete={setup ? 'new-password' : 'current-password'} required minLength={setup ? 12 : undefined} maxLength={128} />
+    <div className={styles.passwordField}>
+      <input id="admin-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={setup ? 'new-password' : 'current-password'} placeholder="Enter your password" required minLength={setup ? 12 : undefined} maxLength={128} />
+      <button className={styles.visibilityToggle} type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Hide' : 'Show'}</button>
+    </div>
     {setup && <><label htmlFor="admin-token">Setup token</label><input id="admin-token" name="token" type="password" autoComplete="off" required maxLength={512} /><p className={styles.notice}>Use the private ADMIN_BOOTSTRAP_TOKEN you configured. Choose a new password of at least 12 characters.</p></>}
     {message && <p className={styles.notice} role="alert">{message}</p>}
     <button type="submit" disabled={busy}>{busy ? 'Please wait…' : setup ? 'Create administrator' : 'Sign in'}</button>
